@@ -53,6 +53,8 @@ footer{padding:18px;text-align:center}
 footer a{color:var(--ciemny);opacity:.55;font-size:.8rem;cursor:pointer;letter-spacing:.1em;text-transform:uppercase}
 footer a:hover{opacity:1}
 .back{background:rgba(255,255,255,.6);border:1px solid rgba(142,74,158,.35);border-radius:999px;padding:8px 16px;color:var(--ciemny);font:700 .9rem Lato;cursor:pointer;margin-bottom:14px}
+#toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:20;padding:14px 22px;border-radius:999px;background:rgba(43,22,64,.92);color:#fff;font-weight:700;box-shadow:0 12px 30px -8px rgba(43,22,64,.7);border:1px solid var(--zloto);transition:.35s;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 .hidden{display:none!important}
 #modal{position:fixed;inset:0;background:rgba(43,22,64,.6);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9;overflow:auto}
 #modal .panel{max-width:440px;width:100%;max-height:90vh;overflow:auto;text-align:left;background:rgba(246,239,233,.95)}
@@ -66,14 +68,14 @@ label{font-weight:700;display:block;margin-top:14px}
   <h1>#UsłyszcieNas!</h1>
   <p class="sub">Czyli sprzeciw przeciwko systemowej dyskryminacji młodych</p>
   <div class="orn">✦</div>
-  <a class="btn" href="manifest.pdf" download><span class="ic">⤓</span>Pobierz manifest</a>
+  <a class="btn" href="manifest.pdf" download data-dl><span class="ic">⤓</span>Pobierz manifest</a>
   <a class="btn" href="#/plakaty"><span class="ic">❖</span>Pobierz plakaty</a>
   <a class="btn" href="https://discord.gg/mNGvu2N8mm" target="_blank" rel="noopener"><span class="ic">✆</span>Dołącz na Discorda</a>
   <a class="btn jasny" href="#/podpisz"><span class="ic">✎</span>Podpisz manifest</a>
   <div class="social">
    <a href="https://www.tiktok.com/@uslyszcie.nas" target="_blank" rel="noopener">♪ TikTok @uslyszcie.nas</a>
    <a href="https://www.instagram.com/uslyszcie_nas/" target="_blank" rel="noopener">◎ Instagram @uslyszcie_nas</a>
-   <a href="mailto:hashtaguslyszcienas@gmail.com">✉ Kontakt: hashtaguslyszcienas@gmail.com</a>
+   <a href="mailto:hashtaguslyszcienas@gmail.com" data-copy="hashtaguslyszcienas@gmail.com">✉ Kontakt: hashtaguslyszcienas@gmail.com</a>
   </div>
  </section>
 
@@ -97,6 +99,7 @@ label{font-weight:700;display:block;margin-top:14px}
 </main>
 <footer><a onclick="otworzAdmin()">Admin access</a></footer>
 
+<div id="toast"></div>
 <div id="modal" class="hidden"><div class="panel" id="modalBox"></div></div>
 
 <script>
@@ -121,7 +124,7 @@ function renderPlakaty(){
   const adm = !!haslo;
   $("listaPlakatow").innerHTML = (dane.plakaty||[]).map(p=>
     `<div class="plakat"><img src="${p.miniatura}" alt=""><b>${esc(p.nazwa)}</b>
-     <a href="${p.pobierz}">Pobierz</a>${adm?`<span class="x" onclick="usunPlakat('${p.id}')">Usuń</span>`:""}</div>`
+     <a href="${p.pobierz}" data-dl>Pobierz</a>${adm?`<span class="x" onclick="usunPlakat('${p.id}')">Usuń</span>`:""}</div>`
   ).join("") || "<p>Plakaty pojawią się wkrótce.</p>";
 }
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -227,6 +230,18 @@ async function zmienTlo(reset){
 }
 
 (function(){const k=$("iskry");for(let i=0;i<22;i++){const e=document.createElement("i");e.style.cssText=`left:${Math.random()*100}%;--s:${4+Math.random()*9}px;--d:${9+Math.random()*10}s;--w:${-Math.random()*15}s;--x:${(Math.random()-.5)*160}px`;k.appendChild(e)}})();
+
+let toastT;
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("show"),2600)}
+async function kopiuj(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const i=document.createElement("textarea");i.value=t;i.style.cssText="position:fixed;opacity:0";document.body.appendChild(i);i.select();const ok=document.execCommand("copy");i.remove();return ok}catch(e){return false}
+}
+document.addEventListener("click",async e=>{
+  const c=e.target.closest("[data-copy]");
+  if(c){e.preventDefault();toast(await kopiuj(c.dataset.copy)?"Pomyślnie skopiowano adres e-mail ✓":"Nie udało się skopiować. Adres: "+c.dataset.copy);return}
+  if(e.target.closest("[data-dl]")) setTimeout(()=>toast("Pomyślnie pobrano ✓"),500);
+});
 get(); route();
 </script>
 </body>
