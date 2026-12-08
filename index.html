@@ -146,7 +146,7 @@ async function podpisz(){
     const r = await post({action:"sign",email});
     m.textContent = r.msg;
     if(r.ok){ $("mail").value=""; get(); }
-  }catch(e){ m.textContent="Błąd połączenia. Spróbuj ponownie."; }
+  }catch(e){ m.textContent="Błąd połączenia ("+e.message+"). Spróbuj ponownie."; }
   b.disabled = false;
 }
 
@@ -250,7 +250,7 @@ get(); route();
   location.hash="#/podpisz";
   const m=$("podpiszMsg"); m.textContent="Potwierdzam podpis…";
   try{const r=await post({action:"confirm",token:t}); m.textContent=r.msg; toast(r.ok?"Podpis potwierdzony ✓":r.msg); get();}
-  catch(e){m.textContent="Błąd połączenia. Kliknij link w mailu jeszcze raz.";}
+  catch(e){m.textContent="Błąd połączenia ("+e.message+"). Kliknij link w mailu jeszcze raz.";}
 })();
 </script>
 </body>
