@@ -244,7 +244,7 @@ document.addEventListener("click",async e=>{
 });
 get(); route();
 (async function(){
-  const t=new URLSearchParams(location.search).get("potwierdz");
+  const t=new URLSearchParams(location.search).get("potwierdz")||(location.hash.match(/[?&]potwierdz=([\w-]+)/)||[])[1];
   if(!t) return;
   history.replaceState(null,"",location.pathname);
   location.hash="#/podpisz";
