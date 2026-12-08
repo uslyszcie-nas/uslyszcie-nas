@@ -243,6 +243,15 @@ document.addEventListener("click",async e=>{
   if(e.target.closest("[data-dl]")) setTimeout(()=>toast("Pomyślnie pobrano ✓"),500);
 });
 get(); route();
+(async function(){
+  const t=new URLSearchParams(location.search).get("potwierdz");
+  if(!t) return;
+  history.replaceState(null,"",location.pathname);
+  location.hash="#/podpisz";
+  const m=$("podpiszMsg"); m.textContent="Potwierdzam podpis…";
+  try{const r=await post({action:"confirm",token:t}); m.textContent=r.msg; toast(r.ok?"Podpis potwierdzony ✓":r.msg); get();}
+  catch(e){m.textContent="Błąd połączenia. Kliknij link w mailu jeszcze raz.";}
+})();
 </script>
 </body>
 </html>
